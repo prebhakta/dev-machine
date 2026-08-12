@@ -61,10 +61,14 @@ function claude_login() {
   export CLAUDE_CODE_USE_VERTEX=1
   export CLOUD_ML_REGION=global
   export ANTHROPIC_VERTEX_PROJECT_ID=pairs-sharedsvc-prd-wrk-std-cc
-  
-  echo "GCP login"
-  gcloud auth application-default login
-  gcloud config set project pairs-sharedsvc-prd-wrk-std-cc
+
+  if ! gcloud auth application-default print-access-token >/dev/null 2>&1; then
+    echo "GCP login"
+    gcloud auth application-default login || return 1
+  fi
+
+  gcloud config set project "$ANTHROPIC_VERTEX_PROJECT_ID"
+  gcloud auth application-default set-quota-project "$ANTHROPIC_VERTEX_PROJECT_ID"
 }
 
 function flush_dns() {
