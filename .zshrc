@@ -38,25 +38,6 @@ function toggle_PAA() {
   fi
 }
 
-function services_login() {
-  echo "AWS SSO Login"
-  aws-sso-util login
-
-  echo "Prod ECR Docker Login"
-  source awsume Protect-AI.ImagePull
-  aws ecr get-login-password --region us-west-2 | docker login --username AWS --password-stdin 268285133770.dkr.ecr.us-west-2.amazonaws.com
-
-  echo "Dev ECR Docker Login"
-  source awsume Protect-AI-Playground.AdministratorAccess
-  aws ecr get-login-password --region us-west-2 | docker login --username AWS --password-stdin 002690075511.dkr.ecr.us-west-2.amazonaws.com
-
-  echo "Replicated Docker & Helm Login"
-  LICENSE_ID=$(op item get "Replicated License - pre-stable-testing" --vault "Palo Alto Networks" --fields password --reveal)
-
-  echo $LICENSE_ID | docker login proxy.platform.protectai.com --username user --password-stdin
-  echo $LICENSE_ID | helm registry login registry.platform.protectai.com --username user --password-stdin
-}
-
 function claude_login() {
   export CLAUDE_CODE_USE_VERTEX=1
   export CLOUD_ML_REGION=global

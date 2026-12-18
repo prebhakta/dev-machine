@@ -23,26 +23,14 @@ This is a macOS development machine configuration repository containing dotfiles
 The `.zshrc` file contains several critical authentication and login functions that form a credential management chain:
 
 ### Authentication Flow
-1. `bw_unlock()` (.zshrc:28-50) - Unlocks BitWarden vault using 1Password integration
-   - Checks BitWarden status (unauthenticated/locked/unlocked)
-   - Uses fallthrough (;& operator) from "unauthenticated" to "locked" case
-   - Retrieves BitWarden master password from 1Password vault "Palo Alto Networks"
-2. `bw_set_session()` (.zshrc:52-54) - Exports BW_SESSION from 1Password
-3. `services_login()` (.zshrc:56-73) - Multi-step authentication for development services
-   - AWS SSO login via `aws-sso-util`
-   - Docker login to Prod ECR (requires `awsume Protect-AI.ImagePull`)
-   - Docker login to Dev ECR (requires `awsume Protect-AI-Playground.AdministratorAccess`)
-   - Replicated docker/helm registry login (retrieves license from BitWarden)
-4. `claude_login()` (.zshrc:75-83) - GCP authentication and Vertex AI configuration
+1. `claude_login()` (.zshrc:41-53) - GCP authentication and Vertex AI configuration
    - Sets up GCP application-default credentials
-   - Configures project: `airs-api-test1` in region `us-east5`
-5. `flush_dns()` (.zshrc:85-88) - Flushes macOS DNS cache (requires sudo)
+   - Configures project: `pairs-sharedsvc-prd-wrk-std-cc` in region `global`
+2. `flush_dns()` (.zshrc:55-58) - Flushes macOS DNS cache (requires sudo)
 
 ### Critical Dependencies
 - **1Password CLI (`op`)** is the primary credential store
-- **BitWarden CLI (`bw`)** integrates with 1Password for secondary credential management
 - AWS authentication uses `aws-sso-util` and `awsume` for role assumption
-- The shell automatically attempts to set `BW_SESSION` on startup (.zshrc:128-130)
 - All functions currently lack error handling - see "Modifying .zshrc Functions" section below
 
 ## Environment Setup Commands
@@ -76,8 +64,7 @@ zsh -n .zshrc
 exec zsh -l
 
 # Test specific functions (requires credentials)
-bw_unlock
-services_login
+claude_login
 ```
 
 ### Configuration File Installation
@@ -148,7 +135,7 @@ When editing shell functions in `.zshrc`:
    - Validate syntax: `zsh -n .zshrc`
    - Test in a new shell: `zsh -c 'source .zshrc'`
 5. **External service dependencies**
-   - Functions interact with 1Password, BitWarden, AWS, GCP
+   - Functions interact with 1Password, AWS, GCP
    - Credentials must be available before running functions
    - Consider adding `command -v` checks at function start
 
